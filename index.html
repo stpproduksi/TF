@@ -84,7 +84,7 @@ if ('serviceWorker' in navigator) {
   <button id="nav_lihattf" onclick="tab('lihattf')">Rincian naik TF</button>
   <button id="nav_edittf" onclick="tab('edittf')">Edit TF</button>
   <button id="nav_hapustf" onclick="tab('hapustf')">Hapus TF</button>
-  <button id="nav_hapusfg" onclick="tab('hapusfg')">Hapus FG</button>
+  <button id="nav_hapusfg" onclick="tab('hapusfg')">Rincian Hasil FG</button>
   <button class="btn o" onclick="location.reload()">Keluar</button>
 </nav>
 
@@ -208,7 +208,7 @@ if ('serviceWorker' in navigator) {
   </div>
 </section>
 
-<!-- HAPUS FG -->
+<!-- RINCIAN HASIL FG -->
 <section id="hapusfg" class="tab">
   <div class="card">
     <label>Tanggal</label><input id="hfgTgl" type="date">
@@ -661,26 +661,19 @@ function hfgTampil() {
   box.innerHTML = 'Memuat...';
   api({ action: 'fgHapusList', tgl: tgl, shift: shift }).then(function (res) {
     if (!res.ok) { box.innerHTML = '<div class="bad">' + esc(res.error) + '</div>'; return; }
-    HFG_CACHE = res.items || [];
-    if (!HFG_CACHE.length) { box.innerHTML = 'Tidak ada data.'; return; }
-    box.innerHTML = HFG_CACHE.map(function (it, idx) {
-      return '<div class="item"><b>' + esc(it.palet) + '</b><br>' +
-        '<small>' + esc(it.namaProduk) + ' | Qty ' + fmtN(it.qty) + ' | TF ' + esc(it.tf) + '<br>' +
-        esc(it.jam) + ' | Shift ' + esc(it.shift) + ' | KR ' + esc(it.nama) + '</small><br>' +
-        '<button class="btn br" style="margin-top:6px" onclick="hfgHapus(' + idx + ')">🗑 Hapus</button></div>';
-    }).join('');
+    var items = res.items || [];
+    if (!items.length) { box.innerHTML = 'Tidak ada data.'; return; }
+    var total = 0;
+    items.forEach(function (it) { total += Number(it.qty) || 0; });
+    box.innerHTML = '<div class="card" style="font-family:monospace;font-size:13px">' +
+      '<div style="font-weight:bold;margin-bottom:6px">Total ' + items.length + ' palet · Qty ' + fmtN(total) + '</div>' +
+      items.map(function (it) {
+        return '<div style="border-bottom:1px solid #eee;padding:6px 0">' +
+          '<b>' + esc(it.palet) + '</b> · ' + esc(it.namaProduk) + '<br>' +
+          '<span style="color:#5B6472">TF ' + esc(it.tf) + ' · Qty ' + fmtN(it.qty) +
+          ' · ' + esc(it.jam) + ' · Shift ' + esc(it.shift) + ' · KR ' + esc(it.nama) + '</span></div>';
+      }).join('') + '</div>';
   }).catch(function (e) { box.innerHTML = '<div class="bad">Gagal: ' + esc(e.message) + '</div>'; });
-}
-
-function hfgHapus(idx) {
-  var it = HFG_CACHE[idx];
-  if (!it) return;
-  if (!confirm('Hapus palet ' + it.palet + ' (' + it.namaProduk + ', Qty ' + fmtN(it.qty) + ')? Data tidak bisa dikembalikan.')) return;
-  $('hfgMsg').className = ''; $('hfgMsg').textContent = 'Menghapus...';
-  api({ action: 'fgHapus', payload: JSON.stringify({ row: it.row, palet: it.palet }) }).then(function (res) {
-    if (res.ok) { $('hfgMsg').className = 'ok'; $('hfgMsg').textContent = '✅ Palet dihapus.'; hfgTampil(); }
-    else { $('hfgMsg').className = 'bad'; $('hfgMsg').textContent = '❌ Gagal: ' + (res.error || 'tidak diketahui'); }
-  }).catch(function (e) { $('hfgMsg').className = 'bad'; $('hfgMsg').textContent = '❌ Gagal: ' + e.message; });
 }
 
 /* ===== INPUT HASIL ===== */
