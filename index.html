@@ -215,6 +215,7 @@ if ('serviceWorker' in navigator) {
     <label>Shift</label>
     <select id="hfgShift"><option value="">Semua</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
     <button class="btn" onclick="hfgTampil()">TAMPILKAN</button>
+    <button class="btn wa-btn" id="hfgShare" style="display:none" onclick="hfgShareWa()">Share WA</button>
     <div id="hfgMsg" style="margin-top:8px;font-size:13px"></div>
     <div id="hfgList" style="margin-top:8px"></div>
   </div>
@@ -653,16 +654,21 @@ function htfHapus(idx) {
 
 /* ===== HAPUS FG ===== */
 
+var HFG_DATA = [];
+
 function hfgTampil() {
   var tgl = $('hfgTgl').value, shift = $('hfgShift').value;
   var box = $('hfgList');
   $('hfgMsg').textContent = '';
+  $('hfgShare').style.display = 'none';
+  HFG_DATA = [];
   if (!tgl) { box.innerHTML = '<div class="bad">Tanggal belum dipilih</div>'; return; }
   box.innerHTML = 'Memuat...';
   api({ action: 'fgHapusList', tgl: tgl, shift: shift }).then(function (res) {
     if (!res.ok) { box.innerHTML = '<div class="bad">' + esc(res.error) + '</div>'; return; }
     var items = res.items || [];
     if (!items.length) { box.innerHTML = 'Tidak ada data.'; return; }
+    HFG_DATA = items;
     var total = 0;
     items.forEach(function (it) { total += Number(it.qty) || 0; });
     box.innerHTML = '<div class="card" style="font-family:monospace;font-size:13px">' +
@@ -673,7 +679,33 @@ function hfgTampil() {
           '<span style="color:#5B6472">TF ' + esc(it.tf) + ' · Qty ' + fmtN(it.qty) +
           ' · ' + esc(it.jam) + ' · Shift ' + esc(it.shift) + ' · KR ' + esc(it.nama) + '</span></div>';
       }).join('') + '</div>';
+    $('hfgShare').style.display = 'block';
   }).catch(function (e) { box.innerHTML = '<div class="bad">Gagal: ' + esc(e.message) + '</div>'; });
+}
+
+function hfgShareWa() {
+  if (!HFG_DATA.length) { $('hfgMsg').textContent = 'Tampilkan data dulu'; return; }
+  var l = HFG_DATA, h = l[0];
+  var total = 0;
+  l.forEach(function (it) { total += Number(it.qty) || 0; });
+
+  var p = String($('hfgTgl').value).split('-');
+  var tglTxt = p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : $('hfgTgl').value;
+
+  var t = '📦 HASIL PRODUKSI FG\n' +
+    'Tanggal: ' + tglTxt + ' | Jam: ' + h.jam + '\n' +
+    'Shift: ' + h.shift + ' | Operator: ' + h.nama + '\n' +
+    'Total = ' + fmtN(total) + ' Box\n';
+
+  l.forEach(function (it, i) {
+    t += '\n' + (i + 1) + '. ' + it.palet + '\n' +
+      '   ' + it.tf + ' | ' + it.namaProduk + '\n' +
+      '   Qty ' + fmtN(it.qty) + ' Box\n';
+  });
+
+  window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+  $('hfgMsg').className = 'ok';
+  $('hfgMsg').textContent = 'WhatsApp dibuka.';
 }
 
 /* ===== INPUT HASIL ===== */
