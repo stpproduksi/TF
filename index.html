@@ -970,12 +970,21 @@ function hCetak() {
 function hShareWa() {
   if (!hState) { hMsg('Simpan dulu', 'bad'); return; }
   var l = hState.lines, h = l[0];
-  var t = '📦 HASIL PRODUKSI FG\n' + 'Tanggal: ' + tglIndo(h.tanggal) + ' | Jam: ' + h.jam + '\n' +
-    'Shift: ' + h.shift + ' | Operator: ' + h.nama + '\n';
+
+  var total = 0;
+  l.forEach(function (it) { total += Number(it.qty) || 0; });
+
+  var t = '📦 HASIL PRODUKSI FG\n' +
+    'Tanggal: ' + tglIndo(h.tanggal) + ' | Jam: ' + h.jam + '\n' +
+    'Shift: ' + h.shift + ' | Operator: ' + h.nama + '\n' +
+    'Total = ' + fmtN(total) + ' Box\n';
+
   l.forEach(function (it, i) {
-    t += '\n' + (i + 1) + '. ' + it.palet + '\n   ' + it.produk + ' | ' + it.tf + '\n   Qty ' + fmtN(it.qty) +
-      (it.gram !== '' && it.gram !== null && it.gram !== undefined ? ' | Gram ' + fmtN(it.gram) : '') + '\n';
+    t += '\n' + (i + 1) + '. ' + it.palet + '\n' +
+      '   ' + it.tf + ' | ' + it.produk + '\n' +
+      '   Qty ' + fmtN(it.qty) + ' Box\n';
   });
+
   window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
   hMsg('WhatsApp dibuka. Data masih ada di form.', 'ok');
 }
