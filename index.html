@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Thermo Fhorming</title>
+<title>Thermo Forming</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="logo-favicon.png">
 <link rel="apple-touch-icon" href="logo-192.png">
@@ -11,9 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./service-worker.js');
-  });
+  window.addEventListener('load', function () { navigator.serviceWorker.register('./service-worker.js'); });
 }
 </script>
 <style>
@@ -82,8 +80,7 @@ if ('serviceWorker' in navigator) {
   <button id="nav_naiktf" onclick="tab('naiktf')">Naik TF</button>
   <button id="nav_hasil" onclick="tab('hasil')">Input Hasil</button>
   <button id="nav_lihattf" onclick="tab('lihattf')">Rincian naik TF</button>
-  <button id="nav_edittf" onclick="tab('edittf')">Edit TF</button>
-  <button id="nav_hapustf" onclick="tab('hapustf')">Hapus TF</button>
+  <button id="nav_edittf" onclick="tab('edittf')">Edit FG</button>
   <button id="nav_hapusfg" onclick="tab('hapusfg')">Rincian Hasil FG</button>
   <button class="btn o" onclick="location.reload()">Keluar</button>
 </nav>
@@ -163,10 +160,10 @@ if ('serviceWorker' in navigator) {
   </div>
 </section>
 
-<!-- EDIT TF -->
+<!-- EDIT FG (data TF) -->
 <section id="edittf" class="tab">
   <div class="card">
-    <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div><label>Tanggal</label><input id="etTgl" type="date"></div>
       <div><label>Shift</label>
         <select id="etShift"><option value="">Semua</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
@@ -176,15 +173,15 @@ if ('serviceWorker' in navigator) {
     <div id="etList" style="margin-top:8px"></div>
 
     <div id="etForm" style="display:none;border-top:2px solid #1D4E89;margin-top:12px;padding-top:12px">
-      <b>Edit data TF</b>
+      <b>Edit data</b>
       <input type="hidden" id="etRow">
       <input type="hidden" id="etCsAsli">
       <div id="etInfo" style="margin-top:8px"></div>
-      <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div><label>Tanggal</label><input id="etfTgl" type="date"></div>
         <div><label>Jam TF</label><input id="etfJam" type="time"></div>
       </div>
-      <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div><label>Shift</label><select id="etfShift"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
         <div><label>Untuk TF</label><select id="etfTf"></select></div>
       </div>
@@ -196,26 +193,15 @@ if ('serviceWorker' in navigator) {
   </div>
 </section>
 
-<!-- HAPUS TF -->
-<section id="hapustf" class="tab">
-  <div class="card">
-    <label>Tanggal</label><input id="htfTgl" type="date">
-    <label>Shift</label>
-    <select id="htfShift"><option value="">Semua</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
-    <button class="btn" onclick="htfTampil()">TAMPILKAN</button>
-    <div id="htfMsg" style="margin-top:8px;font-size:13px"></div>
-    <div id="htfList" style="margin-top:8px"></div>
-  </div>
-</section>
-
 <!-- RINCIAN HASIL FG -->
 <section id="hapusfg" class="tab">
   <div class="card">
-    <label>Tanggal</label><input id="hfgTgl" type="date">
+    <label>Dari tanggal</label><input id="hfgDari" type="date">
+    <label>Sampai tanggal</label><input id="hfgSampai" type="date">
     <label>Shift</label>
     <select id="hfgShift"><option value="">Semua</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
     <button class="btn" onclick="hfgTampil()">TAMPILKAN</button>
-    <button class="btn wa-btn" id="hfgShare" style="display:none" onclick="hfgShareWa()">Share WA</button>
+    <button class="btn wa" id="hfgShare" style="display:none" onclick="hfgShareWa()">Share WA</button>
     <div id="hfgMsg" style="margin-top:8px;font-size:13px"></div>
     <div id="hfgList" style="margin-top:8px"></div>
   </div>
@@ -235,10 +221,11 @@ var KEY = '';
 var MENU_USER = [];
 var TF_LIST = ['TF04','TF05','TF07','TF08','TF09','TF10','TF12','TF13','TF14','TF15','TF16'];
 var TF_THERMO = ['Agung','Agus','Eka','Niko'];
-var HASIL_OPERATOR = ['Agung','Agus','Eka','Niko'];
+var HASIL_OPERATOR = ['Agus','Eka','Ido','Niko'];
 var PRODUK_LIST = [];
 var HASIL_KEY = 'thermoHasilSaved';
 var TF_RIWAYAT_KEY = 'thermoTfRiwayat';
+var HFG_DATA = [];
 
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -268,7 +255,9 @@ function masukPin() {
   api({ action: 'login' }).then(function (r) {
     if (!r.ok) { KEY = ''; $('login_msg').textContent = r.error || 'PIN salah'; return; }
     MENU_USER = r.menu;
-    ['naiktf', 'hasil', 'lihattf', 'edittf', 'hapustf', 'hapusfg'].forEach(function (m) { $('nav_' + m).style.display = MENU_USER.indexOf(m) >= 0 ? '' : 'none'; });
+    ['naiktf', 'hasil', 'lihattf', 'edittf', 'hapusfg'].forEach(function (m) {
+      $('nav_' + m).style.display = MENU_USER.indexOf(m) >= 0 ? '' : 'none';
+    });
     $('login').style.display = 'none';
     $('pin').value = '';
     $('login_msg').textContent = '';
@@ -282,8 +271,7 @@ function tab(id) {
   if (id === 'naiktf') tfInit();
   else if (id === 'lihattf') ltInit();
   else if (id === 'edittf') etInit();
-  else if (id === 'hapustf') { if (!$('htfTgl').value) $('htfTgl').value = hariIni(); }
-  else if (id === 'hapusfg') { if (!$('hfgTgl').value) $('hfgTgl').value = hariIni(); }
+  else if (id === 'hapusfg') { if (!$('hfgDari').value) $('hfgDari').value = hariIni(); if (!$('hfgSampai').value) $('hfgSampai').value = hariIni(); }
   else hInit();
 }
 
@@ -455,53 +443,52 @@ var ltRekap = '';
 
 function ltInit() { if (!$('ltTgl').value) $('ltTgl').value = hariIni(); }
 
-function ltKelompok(items){
-  var kr={};
-  items.forEach(function(it){
-    var n=it.thermo||'-', g=it.untukTf||'-', b=Number(it.berat)||0;
-    if(!kr[n]) kr[n]={total:0, count:0, grup:{}};
-    if(!kr[n].grup[g]) kr[n].grup[g]={total:0, rows:[]};
-    kr[n].total+=b; kr[n].count++;
-    kr[n].grup[g].total+=b; kr[n].grup[g].rows.push(it);
+function ltKelompok(items) {
+  var kr = {};
+  items.forEach(function (it) {
+    var n = it.thermo || '-', g = it.untukTf || '-', b = Number(it.berat) || 0;
+    if (!kr[n]) kr[n] = { total: 0, count: 0, grup: {} };
+    if (!kr[n].grup[g]) kr[n].grup[g] = { total: 0, rows: [] };
+    kr[n].total += b; kr[n].count++;
+    kr[n].grup[g].total += b; kr[n].grup[g].rows.push(it);
   });
   return kr;
 }
 
-function ltBuatTeks(tgl, shift, kr, grand, jumlah){
-  var t='📊 LAP. SHEET NAIK TF\nTanggal: '+tglIndo(tgl)+' | Shift: '+(shift||'Semua')+'\n';
-  Object.keys(kr).sort().forEach(function(n){
-    var k=kr[n];
-    t+='\nKR '+n+'\nTOTAL '+fmtN(k.total)+' kg\n'+k.count+' carsheet\n';
-    Object.keys(k.grup).sort().forEach(function(g){
-      var gr=k.grup[g];
-      t+='\n'+g+'   '+fmtN(gr.total)+' kg\n';
-      gr.rows.forEach(function(it){ t+=it.carsheet+' | '+it.ukuran+' / '+fmtN(it.berat)+' kg\n'; });
+function ltBuatTeks(tgl, shift, kr, grand, jumlah) {
+  var t = '📊 LAP. SHEET NAIK TF\nTanggal: ' + tglIndo(tgl) + ' | Shift: ' + (shift || 'Semua') + '\n';
+  Object.keys(kr).sort().forEach(function (n) {
+    var k = kr[n];
+    t += '\nKR ' + n + '\nTOTAL ' + fmtN(k.total) + ' kg\n' + k.count + ' carsheet\n';
+    Object.keys(k.grup).sort().forEach(function (g) {
+      var gr = k.grup[g];
+      t += '\n' + g + '   ' + fmtN(gr.total) + ' kg\n';
+      gr.rows.forEach(function (it) { t += it.carsheet + ' | ' + it.ukuran + ' / ' + fmtN(it.berat) + ' kg\n'; });
     });
-    t+='\n';
+    t += '\n';
   });
-  t+='GRAND TOTAL '+fmtN(grand)+' kg ('+jumlah+' carsheet)';
+  t += 'GRAND TOTAL ' + fmtN(grand) + ' kg (' + jumlah + ' carsheet)';
   return t;
 }
 
-function ltHtml(kr, grand, jumlah){
-  var h=Object.keys(kr).sort().map(function(n){
-    var k=kr[n];
-    var grp=Object.keys(k.grup).sort().map(function(g){
-      var gr=k.grup[g];
-      return '<div style="margin-top:8px;font-size:13px"><b>'+esc(g)+'&nbsp;&nbsp;&nbsp;'+fmtN(gr.total)+' kg</b></div>'+
-        gr.rows.map(function(it){
-          return '<div style="font-size:12.5px">'+esc(it.carsheet)+' | '+esc(it.ukuran)+' / '+fmtN(it.berat)+' kg | KR '+esc(it.thermo||'-')+'</div>';
+function ltHtml(kr, grand, jumlah) {
+  var h = Object.keys(kr).sort().map(function (n) {
+    var k = kr[n];
+    var grp = Object.keys(k.grup).sort().map(function (g) {
+      var gr = k.grup[g];
+      return '<div style="margin-top:8px;font-size:13px"><b>' + esc(g) + '&nbsp;&nbsp;&nbsp;' + fmtN(gr.total) + ' kg</b></div>' +
+        gr.rows.map(function (it) {
+          return '<div style="font-size:12.5px">' + esc(it.carsheet) + ' | ' + esc(it.ukuran) + ' / ' + fmtN(it.berat) + ' kg | KR ' + esc(it.thermo || '-') + '</div>';
         }).join('');
     }).join('');
-    return '<div class="card" style="font-family:monospace;font-size:13px">'+
-      '<div style="font-size:15px;font-weight:bold">KR '+esc(n)+'</div>'+
-      '<div style="font-weight:bold">TOTAL&nbsp;&nbsp;&nbsp;'+fmtN(k.total)+' kg</div>'+
-      '<div style="font-size:12px;color:#5B6472">'+k.count+' carsheet</div>'+
-      grp+'</div>';
+    return '<div class="card" style="font-family:monospace;font-size:13px">' +
+      '<div style="font-size:15px;font-weight:bold">KR ' + esc(n) + '</div>' +
+      '<div style="font-weight:bold">TOTAL&nbsp;&nbsp;&nbsp;' + fmtN(k.total) + ' kg</div>' +
+      '<div style="font-size:12px;color:#5B6472">' + k.count + ' carsheet</div>' + grp + '</div>';
   }).join('');
-  return h+'<div class="card" style="font-family:monospace;font-size:15px;font-weight:bold">'+
-    'GRAND TOTAL&nbsp;&nbsp;&nbsp;'+fmtN(grand)+' kg<br>'+
-    '<small style="font-weight:normal">'+jumlah+' carsheet</small></div>';
+  return h + '<div class="card" style="font-family:monospace;font-size:15px;font-weight:bold">' +
+    'GRAND TOTAL&nbsp;&nbsp;&nbsp;' + fmtN(grand) + ' kg<br>' +
+    '<small style="font-weight:normal">' + jumlah + ' carsheet</small></div>';
 }
 
 function ltCari() {
@@ -524,7 +511,7 @@ function ltShareWa() {
   window.open('https://wa.me/?text=' + encodeURIComponent(ltRekap), '_blank');
 }
 
-/* ===== EDIT TF ===== */
+/* ===== EDIT FG (data TF) ===== */
 
 var ET_CACHE = [];
 
@@ -595,13 +582,9 @@ function etBatal() {
 function etSimpan() {
   var msg = $('etMsg');
   var d = {
-    row: $('etRow').value,
-    carsheet: $('etCsAsli').value,
-    tanggal: $('etfTgl').value,
-    jam: $('etfJam').value,
-    shift: $('etfShift').value,
-    untukTf: $('etfTf').value,
-    namaThermo: $('etfNama').value
+    row: $('etRow').value, carsheet: $('etCsAsli').value,
+    tanggal: $('etfTgl').value, jam: $('etfJam').value, shift: $('etfShift').value,
+    untukTf: $('etfTf').value, namaThermo: $('etfNama').value
   };
   if (!d.tanggal || !d.jam || !d.shift || !d.untukTf || !d.namaThermo) {
     msg.className = 'bad'; msg.textContent = 'Semua kolom wajib diisi.'; return;
@@ -618,53 +601,18 @@ function etSimpan() {
   }).catch(function (e) { msg.className = 'bad'; msg.textContent = '❌ Gagal: ' + e.message; });
 }
 
-/* ===== HAPUS TF ===== */
-
-var HTF_CACHE = [], HFG_CACHE = [];
-
-function htfTampil() {
-  var tgl = $('htfTgl').value, shift = $('htfShift').value;
-  var box = $('htfList');
-  $('htfMsg').textContent = '';
-  if (!tgl) { box.innerHTML = '<div class="bad">Tanggal belum dipilih</div>'; return; }
-  box.innerHTML = 'Memuat...';
-  api({ action: 'tfEditList', tgl: tgl, shift: shift }).then(function (res) {
-    if (!res.ok) { box.innerHTML = '<div class="bad">' + esc(res.error) + '</div>'; return; }
-    HTF_CACHE = res.items || [];
-    if (!HTF_CACHE.length) { box.innerHTML = 'Tidak ada data.'; return; }
-    box.innerHTML = HTF_CACHE.map(function (it, idx) {
-      return '<div class="item"><b>' + esc(it.carsheet) + ' | ' + esc(it.ukuran) + ' | ' + fmtN(it.berat) + ' kg</b><br>' +
-        '<small>TF ' + esc(it.untukTf) + ' | ' + esc(it.tanggalTxt) + ' ' + esc(it.jam) +
-        ' | Shift ' + esc(it.shift) + ' | KR ' + esc(it.nama) + '</small><br>' +
-        '<button class="btn br" style="margin-top:6px" onclick="htfHapus(' + idx + ')">🗑 Hapus</button></div>';
-    }).join('');
-  }).catch(function (e) { box.innerHTML = '<div class="bad">Gagal: ' + esc(e.message) + '</div>'; });
-}
-
-function htfHapus(idx) {
-  var it = HTF_CACHE[idx];
-  if (!it) return;
-  if (!confirm('Hapus TF carsheet ' + it.carsheet + ' (' + it.ukuran + ', ' + fmtN(it.berat) + ' kg)? EXT-nya akan bisa diambil lagi.')) return;
-  $('htfMsg').className = ''; $('htfMsg').textContent = 'Menghapus...';
-  api({ action: 'tfHapus', payload: JSON.stringify({ row: it.row, carsheet: it.carsheet }) }).then(function (res) {
-    if (res.ok) { $('htfMsg').className = 'ok'; $('htfMsg').textContent = '✅ Data TF dihapus.'; htfTampil(); }
-    else { $('htfMsg').className = 'bad'; $('htfMsg').textContent = '❌ Gagal: ' + (res.error || 'tidak diketahui'); }
-  }).catch(function (e) { $('htfMsg').className = 'bad'; $('htfMsg').textContent = '❌ Gagal: ' + e.message; });
-}
-
-/* ===== HAPUS FG ===== */
-
-var HFG_DATA = [];
+/* ===== RINCIAN HASIL FG (rentang tanggal) ===== */
 
 function hfgTampil() {
-  var tgl = $('hfgTgl').value, shift = $('hfgShift').value;
+  var dari = $('hfgDari').value, sampai = $('hfgSampai').value, shift = $('hfgShift').value;
   var box = $('hfgList');
   $('hfgMsg').textContent = '';
   $('hfgShare').style.display = 'none';
   HFG_DATA = [];
-  if (!tgl) { box.innerHTML = '<div class="bad">Tanggal belum dipilih</div>'; return; }
+  if (!dari || !sampai) { box.innerHTML = '<div class="bad">Tanggal dari dan sampai harus diisi</div>'; return; }
+  if (dari > sampai) { box.innerHTML = '<div class="bad">Tanggal dari tidak boleh lebih besar dari sampai</div>'; return; }
   box.innerHTML = 'Memuat...';
-  api({ action: 'fgHapusList', tgl: tgl, shift: shift }).then(function (res) {
+  api({ action: 'fgHapusList', dari: dari, sampai: sampai, shift: shift }).then(function (res) {
     if (!res.ok) { box.innerHTML = '<div class="bad">' + esc(res.error) + '</div>'; return; }
     var items = res.items || [];
     if (!items.length) { box.innerHTML = 'Tidak ada data.'; return; }
@@ -676,7 +624,7 @@ function hfgTampil() {
       items.map(function (it) {
         return '<div style="border-bottom:1px solid #eee;padding:6px 0">' +
           '<b>' + esc(it.palet) + '</b> · ' + esc(it.namaProduk) + '<br>' +
-          '<span style="color:#5B6472">TF ' + esc(it.tf) + ' · Qty ' + fmtN(it.qty) +
+          '<span style="color:#5B6472">' + esc(it.tanggalTxt || '') + ' · TF ' + esc(it.tf) + ' · Qty ' + fmtN(it.qty) +
           ' · ' + esc(it.jam) + ' · Shift ' + esc(it.shift) + ' · KR ' + esc(it.nama) + '</span></div>';
       }).join('') + '</div>';
     $('hfgShare').style.display = 'block';
@@ -685,24 +633,15 @@ function hfgTampil() {
 
 function hfgShareWa() {
   if (!HFG_DATA.length) { $('hfgMsg').textContent = 'Tampilkan data dulu'; return; }
-  var l = HFG_DATA, h = l[0];
-  var total = 0;
+  var l = HFG_DATA, h = l[0], total = 0;
   l.forEach(function (it) { total += Number(it.qty) || 0; });
-
-  var p = String($('hfgTgl').value).split('-');
-  var tglTxt = p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : $('hfgTgl').value;
-
   var t = '📦 HASIL PRODUKSI FG\n' +
-    'Tanggal: ' + tglTxt + ' | Jam: ' + h.jam + '\n' +
+    'Tanggal: ' + tglIndo($('hfgDari').value) + ' s/d ' + tglIndo($('hfgSampai').value) + ' | Jam: ' + h.jam + '\n' +
     'Shift: ' + h.shift + ' | Operator: ' + h.nama + '\n' +
     'Total = ' + fmtN(total) + ' Box\n';
-
   l.forEach(function (it, i) {
-    t += '\n' + (i + 1) + '. ' + it.palet + '\n' +
-      '   ' + it.tf + ' | ' + it.namaProduk + '\n' +
-      '   Qty ' + fmtN(it.qty) + ' Box\n';
+    t += '\n' + (i + 1) + '. ' + it.palet + '\n   ' + it.tf + ' | ' + it.namaProduk + '\n   Qty ' + fmtN(it.qty) + ' Box\n';
   });
-
   window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
   $('hfgMsg').className = 'ok';
   $('hfgMsg').textContent = 'WhatsApp dibuka.';
@@ -863,9 +802,9 @@ function hCetakLabels(items, ulang) {
   setTimeout(function () { window.print(); }, 300);
 }
 
-/* ===== PRINT BARU - WEB BLUETOOTH + BARCODE - SAMA KAYAK KITIR EXT ===== */
+/* ===== PRINT: WEB BLUETOOTH + BARCODE ===== */
 
-function hBuatRawTextFG(it, ulang){
+function hBuatRawTextFG(it, ulang) {
   var gramTxt = (it.gram !== '' && it.gram !== null && it.gram !== undefined) ? 'Gram: ' + fmtN(it.gram) + '\n' : '';
   return "STP\n" +
     "HASIL PRODUKSI FG\n" +
@@ -885,78 +824,74 @@ function hBuatRawTextFG(it, ulang){
 var printerDevice = null;
 var printerCharacteristic = null;
 
-async function pilihPrinter(){
-  if(!navigator.bluetooth){
+async function pilihPrinter() {
+  if (!navigator.bluetooth) {
     hMsg('HP / browser ini tidak dukung Web Bluetooth. Buka lewat Chrome Android.', 'bad');
     return;
   }
-  try{
+  try {
     hMsg('Mencari printer...', '');
     printerDevice = await navigator.bluetooth.requestDevice({
       acceptAllDevices: true,
-      optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb']
+      optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb', '0000ff00-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb']
     });
-    var server = await printerDevice.gatt.connect();
-    var services = await server.getPrimaryServices();
-    printerCharacteristic = null;
-    for(var s of services){
-      var chars = await s.getCharacteristics();
-      for(var c of chars){
-        if(c.properties.write || c.properties.writeWithoutResponse){ printerCharacteristic = c; break; }
-      }
-      if(printerCharacteristic) break;
-    }
-    if(!printerCharacteristic) throw new Error('Characteristic print tidak ketemu di printer ini');
-    printerDevice.addEventListener('gattserverdisconnected', function(){ printerCharacteristic=null; });
+    await ambilKarakteristik(printerDevice);
+    if (!printerCharacteristic) throw new Error('Characteristic print tidak ketemu di printer ini');
     hMsg('Printer tersambung: ' + printerDevice.name, 'ok');
-  }catch(e){
+  } catch (e) {
     hMsg('Gagal pilih printer: ' + e.message, 'bad');
   }
 }
 
-async function autoSambungPrinter(){
-  try{
-    if(!navigator.bluetooth || !navigator.bluetooth.getDevices) return false;
-    var devices = await navigator.bluetooth.getDevices();
-    if(!devices.length) return false;
-    printerDevice = devices[0];
-    var server = await printerDevice.gatt.connect();
-    var services = await server.getPrimaryServices();
-    printerCharacteristic = null;
-    for(var s of services){
-      var chars = await s.getCharacteristics();
-      for(var c of chars){
-        if(c.properties.write || c.properties.writeWithoutResponse){ printerCharacteristic = c; break; }
-      }
-      if(printerCharacteristic) break;
+async function ambilKarakteristik(dev) {
+  var server = await dev.gatt.connect();
+  var services = await server.getPrimaryServices();
+  printerCharacteristic = null;
+  for (var s of services) {
+    var chars = await s.getCharacteristics();
+    for (var c of chars) {
+      if (c.properties.write || c.properties.writeWithoutResponse) { printerCharacteristic = c; break; }
     }
-    if(printerCharacteristic){
-      printerDevice.addEventListener('gattserverdisconnected', function(){ printerCharacteristic=null; });
+    if (printerCharacteristic) break;
+  }
+  if (printerCharacteristic) {
+    dev.addEventListener('gattserverdisconnected', function () { printerCharacteristic = null; });
+  }
+}
+
+async function autoSambungPrinter() {
+  try {
+    if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return false;
+    var devices = await navigator.bluetooth.getDevices();
+    if (!devices.length) return false;
+    printerDevice = devices[0];
+    await ambilKarakteristik(printerDevice);
+    if (printerCharacteristic) {
       hMsg('Printer otomatis tersambung: ' + printerDevice.name, 'ok');
       return true;
     }
-  }catch(e){}
+  } catch (e) {}
   return false;
 }
 
-function buildPrintBytesFG(items, ulang){
+function buildPrintBytesFG(items, ulang) {
   var enc = new TextEncoder();
   var parts = [];
   var total = 2;
-  items.forEach(function(it){
+  items.forEach(function (it) {
     var teksBytes = enc.encode(hBuatRawTextFG(it, ulang));
     var code = String(it.palet).trim();
-    var setting = new Uint8Array([0x1B,0x61,0x01, 0x1D,0x68,60, 0x1D,0x77,2, 0x1D,0x48,2]);
-    var barcodeHead = new Uint8Array([0x1D,0x6B,0x49, code.length]);
+    var setting = new Uint8Array([0x1B, 0x61, 0x01, 0x1D, 0x68, 60, 0x1D, 0x77, 2, 0x1D, 0x48, 2]);
+    var barcodeHead = new Uint8Array([0x1D, 0x6B, 0x49, code.length]);
     var barcodeData = enc.encode(code);
-    var barcodeTail = new Uint8Array([0x00, 0x1B,0x61,0x00, 0x0A,0x0A,0x0A]);
-    parts.push({teksBytes:teksBytes, setting:setting, barcodeHead:barcodeHead, barcodeData:barcodeData, barcodeTail:barcodeTail});
+    var barcodeTail = new Uint8Array([0x00, 0x1B, 0x61, 0x00, 0x0A, 0x0A, 0x0A]);
+    parts.push({ teksBytes: teksBytes, setting: setting, barcodeHead: barcodeHead, barcodeData: barcodeData, barcodeTail: barcodeTail });
     total += teksBytes.length + setting.length + barcodeHead.length + barcodeData.length + barcodeTail.length;
   });
   var out = new Uint8Array(total);
   var p = 0;
-  out[p++]=0x1B; out[p++]=0x40;
-  parts.forEach(function(pt){
+  out[p++] = 0x1B; out[p++] = 0x40;
+  parts.forEach(function (pt) {
     out.set(pt.teksBytes, p); p += pt.teksBytes.length;
     out.set(pt.setting, p); p += pt.setting.length;
     out.set(pt.barcodeHead, p); p += pt.barcodeHead.length;
@@ -966,29 +901,27 @@ function buildPrintBytesFG(items, ulang){
   return out;
 }
 
-async function kirimKePrinterFG(items, ulang){
-  if(!printerCharacteristic){
-    await autoSambungPrinter();
-  }
-  if(printerCharacteristic && printerDevice && printerDevice.gatt.connected){
-    try{
+async function kirimKePrinterFG(items, ulang) {
+  if (!printerCharacteristic) await autoSambungPrinter();
+  if (printerCharacteristic && printerDevice && printerDevice.gatt.connected) {
+    try {
       var bytes = buildPrintBytesFG(items, ulang);
-      for(var i=0;i<bytes.length;i+=20){
-        await printerCharacteristic.writeValueWithoutResponse(bytes.slice(i, i+20));
-        await new Promise(function(r){ setTimeout(r, 30); });
+      for (var i = 0; i < bytes.length; i += 20) {
+        await printerCharacteristic.writeValueWithoutResponse(bytes.slice(i, i + 20));
+        await new Promise(function (r) { setTimeout(r, 30); });
       }
       hMsg('Terkirim ke printer.', 'ok');
       return;
-    }catch(e){
+    } catch (e) {
       hMsg('Gagal print: ' + e.message + ' - Pilih printer lagi.', 'bad');
       printerCharacteristic = null;
       return;
     }
   }
-  if(navigator.bluetooth){
+  if (navigator.bluetooth) {
     hMsg('Pilih printer dulu di tombol biru.', 'bad');
     await pilihPrinter();
-    if(printerCharacteristic){ kirimKePrinterFG(items, ulang); }
+    if (printerCharacteristic) kirimKePrinterFG(items, ulang);
     return;
   }
   hCetakLabels(items, ulang);
@@ -1001,22 +934,15 @@ function hCetak() {
 
 function hShareWa() {
   if (!hState) { hMsg('Simpan dulu', 'bad'); return; }
-  var l = hState.lines, h = l[0];
-
-  var total = 0;
+  var l = hState.lines, h = l[0], total = 0;
   l.forEach(function (it) { total += Number(it.qty) || 0; });
-
   var t = '📦 HASIL PRODUKSI FG\n' +
     'Tanggal: ' + tglIndo(h.tanggal) + ' | Jam: ' + h.jam + '\n' +
     'Shift: ' + h.shift + ' | Operator: ' + h.nama + '\n' +
     'Total = ' + fmtN(total) + ' Box\n';
-
   l.forEach(function (it, i) {
-    t += '\n' + (i + 1) + '. ' + it.palet + '\n' +
-      '   ' + it.tf + ' | ' + it.produk + '\n' +
-      '   Qty ' + fmtN(it.qty) + ' Box\n';
+    t += '\n' + (i + 1) + '. ' + it.palet + '\n   ' + it.tf + ' | ' + it.produk + '\n   Qty ' + fmtN(it.qty) + ' Box\n';
   });
-
   window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
   hMsg('WhatsApp dibuka. Data masih ada di form.', 'ok');
 }
@@ -1047,7 +973,7 @@ function hCetakUlang(idx) {
   var it = hCache[idx];
   if (!it) return;
   kirimKePrinterFG([{ palet: it.palet, produk: it.namaProduk, qty: it.qty, gram: it.gram, tf: it.tf,
-                  tanggal: it.tanggal, jam: it.jam, shift: it.shift, nama: it.nama }], true);
+                      tanggal: it.tanggal, jam: it.jam, shift: it.shift, nama: it.nama }], true);
 }
 
 function hPulihkan() {
